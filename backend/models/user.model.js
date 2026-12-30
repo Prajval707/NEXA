@@ -21,8 +21,27 @@ const userSchema=new mongoose.Schema({
         type:String,
     },
     history:[
-        {type:String}
-    ]
+        {
+            command: { type: String },
+            response: { type: String },
+            timestamp: { type: Date, default: Date.now }
+        }
+    ],
+    reminders:[
+        {
+            text: { type: String, required: true },
+            time: { type: String, default: "" },
+            createdAt: { type: Date, default: Date.now }
+        }
+    ],
+    voiceName:{
+        type:String,
+        default:""
+    },
+    voiceRate:{
+        type:Number,
+        default:1
+    }
 },{timestamps:true})
 
 const User=mongoose.model("User",userSchema);

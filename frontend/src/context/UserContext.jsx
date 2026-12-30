@@ -5,7 +5,7 @@ export const userDataContext=createContext()
 const UserContext = ({children}) => {
     const serverUrl="http://localhost:8000"
     const [userData,setUserData]=useState(null)
-    const [loading, setLoading] = useState(true)
+    const [loading, setLoading, ] = useState(true)
     const [frontendImage,setFrontendImage]=useState(null)
     const [backendImage,setBackendImage]=useState(null)
     const [selectedImage,setSelectedImage]=useState(null)
@@ -23,12 +23,22 @@ const UserContext = ({children}) => {
         }
     }
 
+    const getGeminiResponse=async(command)=>{
+        try {
+            const result=await axios.post(`${serverUrl}/api/user/ask`,{command},{withCredentials:true})
+            return result.data
+        } catch (error) {
+            console.log(error)
+            return null
+        }
+    }
+
     useEffect(()=>{
         handleCurrentUser()
     },[])
 
     const value={
-        serverUrl,userData,setUserData,frontendImage,setFrontendImage,backendImage,setBackendImage,selectedImage,setSelectedImage,loading, setLoading
+        serverUrl,userData,setUserData,frontendImage,setFrontendImage,backendImage,setBackendImage,selectedImage,setSelectedImage,loading, setLoading, getGeminiResponse
     }
   return (
         <userDataContext.Provider value={value}>
