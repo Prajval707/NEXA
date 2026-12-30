@@ -20,18 +20,18 @@ const AssistantPreviewCard = ({
   return (
     <aside
       aria-label="Live assistant preview"
-      className="w-full rounded-2xl bg-[#232750] border border-[rgba(244,245,255,0.14)] p-4 sm:p-6 shadow-xl"
+      className="w-full rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-4 sm:p-5 shadow-sm"
     >
-      <p className="text-xs font-semibold uppercase tracking-wider text-[#B8BDE0] mb-3 lg:text-center">
+      <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-3">
         Live Preview
       </p>
 
-      <div className="flex items-center gap-4 lg:flex-col lg:text-center">
+      <div className="flex items-center gap-4">
         <div
-          className={`w-16 h-16 sm:w-20 sm:h-20 lg:w-32 lg:h-32 rounded-full overflow-hidden shrink-0 flex items-center justify-center bg-[#171A3A] border-2 ${
+          className={`w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden shrink-0 flex items-center justify-center bg-[var(--bg-canvas)] border-2 ${
             hasAvatar
-              ? "border-[#4FD1C5] shadow-[0_0_24px_rgba(79,209,197,0.25)]"
-              : "border-dashed border-[#FFB454]"
+              ? "border-[var(--text-primary)] shadow-[0_0_24px_var(--shadow-ring)]"
+              : "border-dashed border-[var(--text-primary)]"
           }`}
         >
           {hasAvatar ? (
@@ -42,33 +42,33 @@ const AssistantPreviewCard = ({
               className="w-full h-full object-cover"
             />
           ) : (
-            <FiUser className="w-7 h-7 lg:w-10 lg:h-10 text-[#FFB454]" aria-hidden="true" />
+            <FiUser className="w-7 h-7 text-[var(--text-primary)]" aria-hidden="true" />
           )}
         </div>
 
-        <div className="flex-1 min-w-0 flex flex-col gap-1 lg:items-center">
-          <h2 className="text-lg sm:text-xl font-bold text-[#F4F5FF] truncate max-w-full">
+        <div className="flex-1 min-w-0 flex flex-col gap-0.5">
+          <h2 className="text-lg sm:text-xl font-bold text-[var(--text-primary)] truncate max-w-full">
             {displayName}
           </h2>
-          <p className="text-xs sm:text-sm text-[#B8BDE0] truncate max-w-full">
+          <p className="text-xs sm:text-sm text-[var(--text-secondary)] truncate max-w-full">
             Wake word:{" "}
-            <span className="text-[#4FD1C5] font-medium">
+            <span className="text-[var(--text-primary)] font-semibold">
               "{assistantName.trim() || "Nexa"}"
             </span>
           </p>
-          <p className="hidden lg:block text-xs text-[#B8BDE0]/90 truncate max-w-full mt-1">
+          <p className="text-xs text-[var(--text-secondary)] truncate max-w-full">
             {voiceName || "Default Device Voice"} · {rateLabel}
           </p>
         </div>
 
-        <div className="shrink-0 lg:w-full lg:pt-2">
+        <div className="shrink-0">
           <Button
             type="button"
             variant={isSpeaking ? "attention" : "secondary"}
             size="sm"
             disabled={!speechSupported}
             onClick={isSpeaking ? onStopVoice : onTestVoice}
-            className="lg:w-full lg:min-h-[44px]"
+            className="min-h-[44px]"
           >
             {isSpeaking ? (
               <>

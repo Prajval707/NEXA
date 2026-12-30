@@ -5,7 +5,7 @@ import { useVoiceAssistant } from "../hooks/useVoiceAssistant";
 import { logout } from "../api/auth";
 import { clearAllHistory, deleteHistoryItem } from "../api/user";
 import { getApiErrorMessage } from "../api/client";
-import AppHeader from "../components/AppHeader";
+import AppSidebar from "../components/AppSidebar";
 import AlertBanner from "../components/ui/AlertBanner";
 import VoiceAvatar from "../components/home/VoiceAvatar";
 import TranscriptPanel from "../components/home/TranscriptPanel";
@@ -180,9 +180,8 @@ const Home = () => {
     !hasInteracted && history.length === 0 && !userText && !aiText;
 
   return (
-    <div className="min-h-dvh w-full bg-[#171A3A] text-[#F4F5FF] flex flex-col">
-      <AppHeader
-        assistantName={userData?.assistantName}
+    <div className="min-h-dvh w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col">
+      <AppSidebar
         historyCount={history.length}
         showHistory={showHistory}
         onToggleHistory={() => setShowHistory((prev) => !prev)}
@@ -190,7 +189,7 @@ const Home = () => {
         onLogout={handleLogout}
       />
 
-      <div className="flex-1 flex flex-col lg:flex-row lg:h-[calc(100dvh-4rem)] lg:overflow-hidden">
+      <div className="flex-1 flex flex-col lg:pl-60 lg:pt-16">
         <main className="flex-1 overflow-y-auto px-4 sm:px-6 pt-6 pb-48 lg:py-8 flex flex-col items-center justify-between gap-6">
           <div className="w-full max-w-2xl flex-1 flex flex-col items-center justify-center gap-6">
             <VoiceAvatar

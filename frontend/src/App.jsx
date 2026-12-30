@@ -17,16 +17,16 @@ function App() {
       <div
         role="status"
         aria-live="polite"
-        className="min-h-dvh w-full bg-[#171A3A] text-[#F4F5FF] flex flex-col items-center justify-center gap-4 px-4"
+        className="min-h-dvh w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col items-center justify-center gap-4 px-4"
       >
         <div
           aria-hidden="true"
-          className="w-12 h-12 rounded-2xl bg-[#4F46E5] border-2 border-[#4FD1C5] flex items-center justify-center font-bold text-lg animate-nexa-breathe"
+          className="w-12 h-12 rounded-2xl bg-[var(--accent-solid)] text-[var(--accent-solid-ink)] flex items-center justify-center font-bold text-lg animate-nexa-breathe"
           style={{ fontFamily: "Sora, sans-serif" }}
         >
           N
         </div>
-        <p className="text-sm text-[#B8BDE0] tracking-wide">
+        <p className="text-sm text-[var(--text-secondary)] tracking-wide">
           Connecting to NEXA...
         </p>
       </div>
@@ -35,21 +35,21 @@ function App() {
 
   if (sessionError) {
     return (
-      <div className="min-h-dvh w-full bg-[#171A3A] text-[#F4F5FF] flex items-center justify-center px-4">
-        <div className="w-full max-w-md rounded-2xl bg-[#232750] border border-[rgba(244,245,255,0.14)] p-6 flex flex-col items-center text-center gap-4 shadow-2xl">
+      <div className="min-h-dvh w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] flex items-center justify-center px-4">
+        <div className="w-full max-w-md rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-6 flex flex-col items-center text-center gap-4 shadow-2xl">
           <div
             aria-hidden="true"
-            className="w-12 h-12 rounded-2xl bg-[#FFB454]/15 border border-[#FFB454] text-[#FFB454] flex items-center justify-center font-bold text-lg"
+            className="w-12 h-12 rounded-2xl bg-[var(--bg-canvas)] border-2 border-[var(--text-primary)] text-[var(--text-primary)] flex items-center justify-center font-bold text-lg"
             style={{ fontFamily: "Sora, sans-serif" }}
           >
             !
           </div>
-          <h1 className="text-xl font-bold text-[#F4F5FF]">
+          <h1 className="text-xl font-bold text-[var(--text-primary)]">
             Connection Issue
           </h1>
           <AlertBanner variant="error">{sessionError}</AlertBanner>
           <Button
-            variant="listening"
+            variant="primary"
             size="md"
             onClick={retrySessionCheck}
             className="w-full sm:w-auto min-w-[160px]"

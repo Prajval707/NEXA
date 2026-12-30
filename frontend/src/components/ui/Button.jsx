@@ -2,17 +2,17 @@ import React from "react";
 
 const VARIANT_CLASSES = {
   primary:
-    "bg-[#4F46E5] hover:bg-[#4338CA] text-[#F4F5FF] border border-[#818CF8]/50",
+    "bg-[var(--accent-solid)] hover:bg-[var(--accent-solid-hover)] text-[var(--accent-solid-ink)] border border-[var(--accent-solid)]",
   listening:
-    "bg-[#4FD1C5] hover:bg-[#3EC0B4] text-[#171A3A] border border-[#4FD1C5]",
+    "bg-[var(--accent-solid)] hover:bg-[var(--accent-solid-hover)] text-[var(--accent-solid-ink)] border border-[var(--accent-solid)]",
   attention:
-    "bg-[#FFB454] hover:bg-[#F5A33B] text-[#171A3A] border border-[#FFB454]",
+    "bg-[var(--accent-attention-bg)] hover:bg-[var(--accent-attention)]/20 text-[var(--accent-attention)] border border-[var(--accent-attention)]",
   secondary:
-    "bg-[#232750] hover:bg-[#2C3163] text-[#F4F5FF] border border-[rgba(244,245,255,0.40)]",
+    "bg-[var(--bg-surface)] hover:bg-[var(--bg-surface-elevated)] text-[var(--text-primary)] border border-[var(--border-control)]",
   ghost:
-    "bg-transparent hover:bg-[#2C3163] text-[#F4F5FF] border border-transparent hover:border-[rgba(244,245,255,0.40)]",
+    "bg-transparent hover:bg-[var(--bg-surface-elevated)] text-[var(--text-primary)] border border-transparent hover:border-[var(--border-control)]",
   danger:
-    "bg-[#232750] hover:bg-[#F87171]/20 text-[#FCA5A5] border border-[#F87171]/60",
+    "bg-[var(--accent-danger-bg)] hover:bg-[var(--accent-danger)]/20 text-[var(--accent-danger)] border border-[var(--accent-danger)]/70",
 };
 
 const SIZE_CLASSES = {
@@ -32,7 +32,7 @@ const Button = ({
   return (
     <button
       type={type}
-      className={`inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4FD1C5] disabled:opacity-50 disabled:cursor-not-allowed ${
+      className={`inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring-focus)] disabled:opacity-50 disabled:cursor-not-allowed ${
         VARIANT_CLASSES[variant] || VARIANT_CLASSES.primary
       } ${SIZE_CLASSES[size] || SIZE_CLASSES.md} ${className}`}
       {...props}

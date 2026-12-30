@@ -1,14 +1,16 @@
 import React, { useContext, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { FiArrowLeft, FiLogOut } from "react-icons/fi";
+import { FiLogOut } from "react-icons/fi";
 import { UserDataContext } from "../context/userDataContext";
 import { normalizePresetKey } from "../constants/presets";
 import { logout } from "../api/auth";
 import { updateAssistant } from "../api/user";
 import { getApiErrorMessage } from "../api/client";
+import AppSidebar from "../components/AppSidebar";
 import Button from "../components/ui/Button";
 import InputField from "../components/ui/InputField";
 import AlertBanner from "../components/ui/AlertBanner";
+import ThemeToggle from "../components/ui/ThemeToggle";
 import AssistantPreviewCard from "../components/customize/AssistantPreviewCard";
 import AvatarPicker from "../components/customize/AvatarPicker";
 
@@ -269,63 +271,63 @@ const Customize = () => {
       : null;
 
   return (
-    <div className="min-h-dvh w-full bg-[#171A3A] text-[#F4F5FF] flex flex-col">
-      <header className="w-full border-b border-[rgba(244,245,255,0.14)] bg-[#232750]/85 backdrop-blur-md">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            {isExistingAssistant ? (
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => {
-                  stopPreviewSpeech();
-                  navigate("/");
-                }}
+    <div className="min-h-dvh w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col">
+      {isExistingAssistant ? (
+        <AppSidebar
+          activeRoute="customize"
+          onHome={() => {
+            stopPreviewSpeech();
+            navigate("/");
+          }}
+          onCustomize={() => {}}
+          onLogout={handleLogout}
+        />
+      ) : (
+        <header className="w-full border-b border-[var(--border-subtle)] bg-[var(--bg-header)] backdrop-blur-md sticky top-0 z-30">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div
+                aria-hidden="true"
+                className="w-9 h-9 rounded-xl bg-[var(--accent-solid)] text-[var(--accent-solid-ink)] flex items-center justify-center font-bold text-sm shrink-0"
+                style={{ fontFamily: "Sora, sans-serif" }}
               >
-                <FiArrowLeft className="w-4 h-4" aria-hidden="true" />
-                <span>Back to Home</span>
-              </Button>
-            ) : (
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div
-                  aria-hidden="true"
-                  className="w-9 h-9 rounded-xl bg-[#4F46E5] border border-[#4FD1C5]/60 flex items-center justify-center font-bold text-[#F4F5FF] text-sm shrink-0"
-                  style={{ fontFamily: "Sora, sans-serif" }}
-                >
-                  N
-                </div>
-                <span
-                  className="font-bold text-base sm:text-lg tracking-tight truncate"
-                  style={{ fontFamily: "Sora, sans-serif" }}
-                >
-                  NEXA Setup
-                </span>
+                N
               </div>
-            )}
+              <span
+                className="font-bold text-base sm:text-lg tracking-tight truncate"
+                style={{ fontFamily: "Sora, sans-serif" }}
+              >
+                NEXA Setup
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <ThemeToggle />
+              <Button variant="danger" size="sm" onClick={handleLogout}>
+                <FiLogOut className="w-4 h-4" aria-hidden="true" />
+                <span>Logout</span>
+              </Button>
+            </div>
+          </div>
+        </header>
+      )}
+
+      <div className={`flex-1 flex flex-col ${isExistingAssistant ? "lg:pl-60 lg:pt-16" : ""}`}>
+        <main className="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+          <div className="mb-6">
+            <h1 className="text-2xl sm:text-3xl font-bold text-[var(--text-primary)] tracking-tight">
+              {isExistingAssistant
+                ? "Customize Your Assistant"
+                : "Personalize Your Assistant"}
+            </h1>
+            <p className="text-sm text-[var(--text-secondary)] mt-1">
+              Choose an avatar, set a wake-word name, and pick how your assistant
+              sounds.
+            </p>
           </div>
 
-          <Button variant="secondary" size="sm" onClick={handleLogout}>
-            <FiLogOut className="w-4 h-4" aria-hidden="true" />
-            <span>Logout</span>
-          </Button>
-        </div>
-      </header>
-
-      <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
-        <div className="mb-6">
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#F4F5FF] tracking-tight">
-            {isExistingAssistant
-              ? "Customize Your Assistant"
-              : "Personalize Your Assistant"}
-          </h1>
-          <p className="text-sm text-[#B8BDE0] mt-1">
-            Choose an avatar, set a wake-word name, and pick how your assistant
-            sounds.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-6 items-start">
-          <div className="lg:sticky lg:top-6">
+          <div className="flex flex-col gap-6">
+            <div>
             <AssistantPreviewCard
               previewUrl={previewSrc}
               hasAvatar={hasPreviewAvatar}
@@ -342,7 +344,7 @@ const Customize = () => {
           <form
             onSubmit={handleSave}
             noValidate
-            className="w-full rounded-2xl bg-[#232750] border border-[rgba(244,245,255,0.14)] p-5 sm:p-6 flex flex-col gap-6 shadow-xl"
+            className="w-full rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-5 sm:p-6 flex flex-col gap-6 shadow-sm"
           >
             <AvatarPicker
               selectedValue={selectedAvatar}
@@ -353,7 +355,7 @@ const Customize = () => {
             />
 
             <div
-              className="h-px bg-[rgba(244,245,255,0.14)]"
+              className="h-px bg-[var(--border-subtle)]"
               aria-hidden="true"
             />
 
@@ -371,19 +373,19 @@ const Customize = () => {
             />
 
             <div
-              className="h-px bg-[rgba(244,245,255,0.14)]"
+              className="h-px bg-[var(--border-subtle)]"
               aria-hidden="true"
             />
 
             <div className="flex flex-col gap-4">
-              <p className="text-sm font-semibold text-[#F4F5FF]">
+              <p className="text-sm font-semibold text-[var(--text-primary)]">
                 3. Voice &amp; Speed
               </p>
 
               <div className="flex flex-col gap-1.5">
                 <label
                   htmlFor="voice-select"
-                  className="text-sm font-medium text-[#F4F5FF]"
+                  className="text-sm font-medium text-[var(--text-primary)]"
                 >
                   Voice
                 </label>
@@ -396,7 +398,7 @@ const Customize = () => {
                     setVoiceName(next);
                     previewVoice(next, voiceRate);
                   }}
-                  className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#171A3A] text-[#F4F5FF] border border-[rgba(244,245,255,0.40)] focus:outline-none focus:ring-2 focus:ring-[#4FD1C5] focus:border-[#4FD1C5] disabled:opacity-50"
+                  className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[var(--bg-input)] text-[var(--text-primary)] border border-[var(--border-control)] focus:outline-none focus:ring-2 focus:ring-[var(--ring-focus)] focus:border-[var(--ring-focus)] disabled:opacity-50"
                 >
                   <option value="">Default Device Voice</option>
                   {voiceName &&
@@ -413,7 +415,7 @@ const Customize = () => {
                 </select>
 
                 {!speechSupported && (
-                  <p className="text-xs text-[#FFB454]">
+                  <p className="text-xs text-[var(--text-primary)]">
                     Text-to-speech isn't supported in this browser.
                   </p>
                 )}
@@ -431,11 +433,11 @@ const Customize = () => {
                 <div className="flex items-center justify-between gap-2">
                   <label
                     htmlFor="voice-rate"
-                    className="text-sm font-medium text-[#F4F5FF]"
+                    className="text-sm font-medium text-[var(--text-primary)]"
                   >
                     Speech Speed
                   </label>
-                  <span className="text-sm font-semibold text-[#4FD1C5]">
+                  <span className="text-sm font-semibold text-[var(--text-primary)]">
                     {Number(voiceRate).toFixed(1)}x
                   </span>
                 </div>
@@ -447,12 +449,28 @@ const Customize = () => {
                   step="0.1"
                   value={voiceRate}
                   onChange={(e) => setVoiceRate(Number(e.target.value))}
-                  className="w-full accent-[#4FD1C5] cursor-pointer min-h-[32px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4FD1C5]"
+                  style={{ accentColor: "var(--accent-solid)" }}
+                  className="w-full cursor-pointer min-h-[32px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring-focus)]"
                 />
-                <div className="flex justify-between text-xs text-[#B8BDE0]">
-                  <span>0.5x Slower</span>
-                  <span>1.0x Normal</span>
-                  <span>2.0x Faster</span>
+                <div className="grid grid-cols-4 gap-2 w-full">
+                  {[0.5, 1, 1.5, 2].map((speed) => {
+                    const isActive = Math.abs(Number(voiceRate) - speed) < 0.01;
+                    return (
+                      <button
+                        key={speed}
+                        type="button"
+                        aria-pressed={isActive}
+                        onClick={() => setVoiceRate(speed)}
+                        className={`min-h-[38px] px-2 py-1.5 rounded-xl text-xs font-semibold text-center border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring-focus)] ${
+                          isActive
+                            ? "bg-[var(--accent-solid)] text-[var(--accent-solid-ink)] border-[var(--accent-solid)]"
+                            : "bg-[var(--bg-canvas)] text-[var(--text-primary)] border-[var(--border-control)] hover:bg-[var(--bg-surface-elevated)]"
+                        }`}
+                      >
+                        {speed}x
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -477,6 +495,7 @@ const Customize = () => {
           </form>
         </div>
       </main>
+      </div>
     </div>
   );
 };

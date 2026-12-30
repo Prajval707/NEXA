@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { FiClock, FiLogOut, FiMenu, FiSliders, FiX } from "react-icons/fi";
 import Button from "./ui/Button";
+import ThemeToggle from "./ui/ThemeToggle";
 
 const AppHeader = ({
   assistantName,
@@ -36,22 +37,25 @@ const AppHeader = ({
   }, [menuOpen]);
 
   return (
-    <header className="w-full shrink-0 border-b border-[rgba(244,245,255,0.14)] bg-[#232750]/85 backdrop-blur-md z-30">
+    <header className="w-full shrink-0 border-b border-[var(--border-subtle)] bg-[var(--bg-header)] backdrop-blur-md z-30">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <div
             aria-hidden="true"
-            className="w-9 h-9 rounded-xl bg-[#4F46E5] border border-[#4FD1C5]/60 flex items-center justify-center font-bold text-[#F4F5FF] text-sm shrink-0"
+            className="w-9 h-9 rounded-xl bg-[var(--accent-solid)] text-[var(--accent-solid-ink)] flex items-center justify-center font-bold text-sm shrink-0"
             style={{ fontFamily: "Sora, sans-serif" }}
           >
             N
           </div>
           <div className="min-w-0">
-            <span className="font-bold text-base sm:text-lg tracking-tight text-[#F4F5FF] block leading-tight" style={{ fontFamily: "Sora, sans-serif" }}>
+            <span
+              className="font-bold text-base sm:text-lg tracking-tight text-[var(--text-primary)] block leading-tight"
+              style={{ fontFamily: "Sora, sans-serif" }}
+            >
               NEXA
             </span>
             {assistantName && (
-              <span className="text-xs text-[#B8BDE0] truncate block">
+              <span className="text-xs text-[var(--text-secondary)] truncate block">
                 Assistant: {assistantName}
               </span>
             )}
@@ -60,6 +64,7 @@ const AppHeader = ({
 
         {/* Desktop actions */}
         <div className="hidden md:flex items-center gap-2.5">
+          <ThemeToggle />
           <Button
             variant="secondary"
             size="sm"
@@ -80,8 +85,9 @@ const AppHeader = ({
           </Button>
         </div>
 
-        {/* Mobile actions: History trigger + Menu (Customize & Logout) */}
-        <div className="flex md:hidden items-center gap-2 relative" ref={menuRef}>
+        {/* Mobile actions: ThemeToggle + History + Menu (Customize & Logout) */}
+        <div className="flex md:hidden items-center gap-1.5 relative" ref={menuRef}>
+          <ThemeToggle />
           <Button
             variant="secondary"
             size="sm"
@@ -118,7 +124,7 @@ const AppHeader = ({
               id="mobile-header-menu"
               role="menu"
               aria-label="Account and assistant menu"
-              className="absolute right-0 top-12 w-52 rounded-2xl bg-[#232750] border border-[rgba(244,245,255,0.40)] shadow-2xl p-2 flex flex-col gap-1 z-50"
+              className="absolute right-0 top-12 w-52 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-control)] shadow-2xl p-2 flex flex-col gap-1 z-50"
             >
               <button
                 type="button"
@@ -127,12 +133,12 @@ const AppHeader = ({
                   setMenuOpen(false);
                   onCustomize();
                 }}
-                className="w-full min-h-[44px] px-3 py-2 rounded-xl text-left text-sm font-medium text-[#F4F5FF] hover:bg-[#2C3163] flex items-center gap-2.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#4FD1C5]"
+                className="w-full min-h-[44px] px-3 py-2 rounded-xl text-left text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] flex items-center gap-2.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--ring-focus)]"
               >
-                <FiSliders className="w-4 h-4 text-[#4FD1C5]" aria-hidden="true" />
+                <FiSliders className="w-4 h-4" aria-hidden="true" />
                 <span>Customize</span>
               </button>
-              <div className="h-px bg-[rgba(244,245,255,0.14)] my-0.5" aria-hidden="true" />
+              <div className="h-px bg-[var(--border-subtle)] my-0.5" aria-hidden="true" />
               <button
                 type="button"
                 role="menuitem"
@@ -140,7 +146,7 @@ const AppHeader = ({
                   setMenuOpen(false);
                   onLogout();
                 }}
-                className="w-full min-h-[44px] px-3 py-2 rounded-xl text-left text-sm font-medium text-[#FCA5A5] hover:bg-[#F87171]/15 flex items-center gap-2.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#4FD1C5]"
+                className="w-full min-h-[44px] px-3 py-2 rounded-xl text-left text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)] flex items-center gap-2.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--ring-focus)]"
               >
                 <FiLogOut className="w-4 h-4" aria-hidden="true" />
                 <span>Logout</span>

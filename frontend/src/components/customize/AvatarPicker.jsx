@@ -21,7 +21,7 @@ const AvatarPicker = ({
 
   return (
     <fieldset className="flex flex-col gap-3">
-      <legend className="text-sm font-semibold text-[#F4F5FF]">
+      <legend className="text-sm font-semibold text-[var(--text-primary)]">
         1. Choose an Avatar
       </legend>
 
@@ -35,10 +35,10 @@ const AvatarPicker = ({
               onClick={() => onSelectPreset(preset.key)}
               aria-pressed={isSelected}
               aria-label={`Select ${preset.label}`}
-              className={`relative aspect-square rounded-2xl overflow-hidden bg-[#171A3A] border-2 transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4FD1C5] ${
+              className={`relative aspect-square rounded-2xl overflow-hidden bg-[var(--bg-canvas)] border-2 transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring-focus)] ${
                 isSelected
-                  ? "border-[#4FD1C5] ring-2 ring-[#4FD1C5]/40 shadow-[0_0_20px_rgba(79,209,197,0.3)]"
-                  : "border-[rgba(244,245,255,0.40)] hover:border-[#F4F5FF]"
+                  ? "border-[var(--text-primary)] ring-2 ring-[var(--shadow-ring)] shadow-md"
+                  : "border-[var(--border-control)] hover:border-[var(--text-primary)]"
               }`}
             >
               <img
@@ -49,7 +49,7 @@ const AvatarPicker = ({
               {isSelected && (
                 <span
                   aria-hidden="true"
-                  className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-[#4FD1C5] text-[#171A3A] flex items-center justify-center shadow"
+                  className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-[var(--accent-solid)] text-[var(--accent-solid-ink)] flex items-center justify-center shadow"
                 >
                   <FiCheck className="w-3.5 h-3.5 stroke-[3]" />
                 </span>
@@ -67,10 +67,10 @@ const AvatarPicker = ({
               ? "Replace uploaded custom avatar"
               : "Upload custom avatar image"
           }
-          className={`relative aspect-square rounded-2xl overflow-hidden bg-[#171A3A] border-2 transition-all cursor-pointer flex flex-col items-center justify-center gap-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4FD1C5] ${
+          className={`relative aspect-square rounded-2xl overflow-hidden bg-[var(--bg-canvas)] border-2 transition-all cursor-pointer flex flex-col items-center justify-center gap-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring-focus)] ${
             isCustomSelected
-              ? "border-[#4FD1C5] ring-2 ring-[#4FD1C5]/40 shadow-[0_0_20px_rgba(79,209,197,0.3)]"
-              : "border-[rgba(244,245,255,0.40)] hover:border-[#F4F5FF]"
+              ? "border-[var(--text-primary)] ring-2 ring-[var(--shadow-ring)] shadow-md"
+              : "border-[var(--border-control)] hover:border-[var(--text-primary)]"
           }`}
         >
           {customPreviewUrl ? (
@@ -81,13 +81,13 @@ const AvatarPicker = ({
                 onError={handleAvatarError}
                 className="w-full h-full object-cover"
               />
-              <span className="absolute inset-x-1.5 bottom-1.5 rounded-lg bg-[#171A3A]/85 px-1.5 py-0.5 text-[11px] font-medium text-[#F4F5FF] text-center">
+              <span className="absolute inset-x-1.5 bottom-1.5 rounded-lg bg-[var(--accent-solid)]/85 px-1.5 py-0.5 text-[11px] font-medium text-[var(--accent-solid-ink)] text-center">
                 Change
               </span>
               {isCustomSelected && (
                 <span
                   aria-hidden="true"
-                  className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-[#4FD1C5] text-[#171A3A] flex items-center justify-center shadow"
+                  className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-[var(--accent-solid)] text-[var(--accent-solid-ink)] flex items-center justify-center shadow"
                 >
                   <FiCheck className="w-3.5 h-3.5 stroke-[3]" />
                 </span>
@@ -95,8 +95,8 @@ const AvatarPicker = ({
             </>
           ) : (
             <>
-              <FiUpload className="w-5 h-5 text-[#4FD1C5]" aria-hidden="true" />
-              <span className="text-xs font-medium text-[#F4F5FF]">Upload</span>
+              <FiUpload className="w-5 h-5 text-[var(--text-primary)]" aria-hidden="true" />
+              <span className="text-xs font-medium text-[var(--text-primary)]">Upload</span>
             </>
           )}
         </button>
@@ -110,7 +110,7 @@ const AvatarPicker = ({
         />
       </div>
 
-      <p className="text-xs text-[#B8BDE0]">
+      <p className="text-xs text-[var(--text-secondary)]">
         Pick a preset or upload an image file (max 5 MB).
       </p>
 

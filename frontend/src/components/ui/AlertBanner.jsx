@@ -1,9 +1,11 @@
 import React from "react";
 
 const VARIANT_CLASSES = {
-  error: "border-[#F87171]/70 bg-[#232750] text-[#FCA5A5]",
-  attention: "border-[#FFB454]/70 bg-[#232750] text-[#FFB454]",
-  info: "border-[#4FD1C5]/60 bg-[#232750] text-[#4FD1C5]",
+  error:
+    "border border-[var(--accent-danger)]/70 bg-[var(--accent-danger-bg)] text-[var(--accent-danger)]",
+  attention:
+    "border border-[var(--accent-attention)]/70 bg-[var(--accent-attention-bg)] text-[var(--accent-attention)]",
+  info: "border border-[var(--accent-listening)]/70 bg-[var(--accent-listening-bg)] text-[var(--accent-listening)]",
 };
 
 const AlertBanner = ({
@@ -17,7 +19,7 @@ const AlertBanner = ({
   return (
     <div
       role={role}
-      className={`w-full rounded-xl border px-4 py-3 text-sm font-medium ${
+      className={`w-full rounded-xl px-4 py-3 text-sm font-medium ${
         VARIANT_CLASSES[variant] || VARIANT_CLASSES.error
       } ${className}`}
     >

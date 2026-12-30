@@ -16,7 +16,7 @@ const VoiceControls = ({
   onStopSpeaking,
 }) => {
   return (
-    <div className="fixed bottom-0 inset-x-0 z-30 bg-[#171A3A]/95 backdrop-blur-md border-t border-[rgba(244,245,255,0.14)] px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:static lg:bg-transparent lg:backdrop-blur-none lg:border-t-0 lg:px-0 lg:pt-2 lg:pb-0">
+    <div className="fixed bottom-0 inset-x-0 z-30 bg-[var(--bg-composer)] backdrop-blur-md border-t border-[var(--border-subtle)] px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:static lg:bg-transparent lg:backdrop-blur-none lg:border-t-0 lg:px-0 lg:pt-2 lg:pb-0">
       <div className="w-full max-w-2xl mx-auto flex flex-col gap-2.5">
         <div className="flex flex-wrap items-center justify-center gap-2.5">
           <Button
@@ -62,7 +62,7 @@ const VoiceControls = ({
             value={textInput}
             onChange={(e) => onTextChange(e.target.value)}
             placeholder={`Ask ${assistantName || "assistant"} anything...`}
-            className="flex-1 min-w-0 min-h-[44px] px-4 py-2.5 rounded-xl bg-[#232750] text-[#F4F5FF] placeholder:text-[#B8BDE0]/75 border border-[rgba(244,245,255,0.40)] focus:outline-none focus:ring-2 focus:ring-[#4FD1C5] focus:border-[#4FD1C5]"
+            className="flex-1 min-w-0 min-h-[44px] px-4 py-2.5 rounded-xl bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-control)] focus:outline-none focus:ring-2 focus:ring-[var(--ring-focus)] focus:border-[var(--ring-focus)]"
           />
           <Button
             type="submit"

@@ -22,8 +22,8 @@ function getStateMeta(voiceState, assistantName, voiceError, isSupported) {
     return {
       key: "error",
       label: "Voice Unsupported",
-      ringClass: "border-[#FFB454] shadow-[0_0_24px_rgba(255,180,84,0.28)]",
-      badgeClass: "bg-[#FFB454]/15 text-[#FFB454] border-[#FFB454]/60",
+      ringClass: "border-[var(--accent-attention)] shadow-[0_0_24px_var(--accent-attention-bg)]",
+      badgeClass: "bg-[var(--accent-attention-bg)] text-[var(--accent-attention)] border-[var(--accent-attention)]",
       pulse: false,
       breathe: false,
       Icon: FiAlertTriangle,
@@ -35,8 +35,8 @@ function getStateMeta(voiceState, assistantName, voiceError, isSupported) {
       return {
         key: "waiting",
         label: assistantName ? `Waiting for "${assistantName}"` : "Waiting for wake word",
-        ringClass: "border-[#4FD1C5] shadow-[0_0_28px_rgba(79,209,197,0.30)]",
-        badgeClass: "bg-[#4FD1C5]/15 text-[#4FD1C5] border-[#4FD1C5]/60",
+        ringClass: "border-[var(--accent-listening)] shadow-[0_0_28px_var(--accent-listening-bg)]",
+        badgeClass: "bg-[var(--accent-listening-bg)] text-[var(--accent-listening)] border-[var(--accent-listening)]",
         pulse: false,
         breathe: true,
         Icon: FiMic,
@@ -45,8 +45,8 @@ function getStateMeta(voiceState, assistantName, voiceError, isSupported) {
       return {
         key: "hearing",
         label: "Hearing...",
-        ringClass: "border-[#4FD1C5] shadow-[0_0_36px_rgba(79,209,197,0.50)]",
-        badgeClass: "bg-[#4FD1C5] text-[#171A3A] border-[#4FD1C5]",
+        ringClass: "border-[var(--accent-listening)] ring-4 ring-[var(--accent-listening-bg)]",
+        badgeClass: "bg-[var(--accent-listening)] text-[#09090b] border-[var(--accent-listening)]",
         pulse: true,
         breathe: false,
         Icon: FiMic,
@@ -55,8 +55,8 @@ function getStateMeta(voiceState, assistantName, voiceError, isSupported) {
       return {
         key: "thinking",
         label: "Thinking...",
-        ringClass: "border-[#818CF8] shadow-[0_0_30px_rgba(129,140,248,0.45)]",
-        badgeClass: "bg-[#4F46E5] text-[#F4F5FF] border-[#818CF8]/70",
+        ringClass: "border-[var(--accent-thinking)] shadow-[0_0_28px_var(--accent-thinking-bg)]",
+        badgeClass: "bg-[var(--accent-thinking-bg)] text-[var(--accent-thinking)] border-[var(--accent-thinking)]",
         pulse: false,
         breathe: true,
         Icon: FiLoader,
@@ -65,8 +65,8 @@ function getStateMeta(voiceState, assistantName, voiceError, isSupported) {
       return {
         key: "speaking",
         label: "Speaking",
-        ringClass: "border-[#4FD1C5] shadow-[0_0_32px_rgba(79,209,197,0.45)]",
-        badgeClass: "bg-[#4FD1C5]/20 text-[#4FD1C5] border-[#4FD1C5]",
+        ringClass: "border-[var(--accent-thinking)] ring-4 ring-[var(--accent-thinking-bg)]",
+        badgeClass: "bg-[var(--accent-thinking)] text-white border-[var(--accent-thinking)]",
         pulse: true,
         breathe: false,
         Icon: FiVolume2,
@@ -75,8 +75,8 @@ function getStateMeta(voiceState, assistantName, voiceError, isSupported) {
       return {
         key: "error",
         label: getErrorBadgeLabel(voiceError, isSupported),
-        ringClass: "border-[#FFB454] shadow-[0_0_24px_rgba(255,180,84,0.30)]",
-        badgeClass: "bg-[#FFB454]/15 text-[#FFB454] border-[#FFB454]/60",
+        ringClass: "border-[var(--accent-attention)] shadow-[0_0_24px_var(--accent-attention-bg)]",
+        badgeClass: "bg-[var(--accent-attention-bg)] text-[var(--accent-attention)] border-[var(--accent-attention)]",
         pulse: false,
         breathe: false,
         Icon: FiAlertTriangle,
@@ -86,8 +86,8 @@ function getStateMeta(voiceState, assistantName, voiceError, isSupported) {
       return {
         key: "off",
         label: "Voice Off",
-        ringClass: "border-[rgba(244,245,255,0.40)] shadow-[0_12px_32px_rgba(0,0,0,0.35)]",
-        badgeClass: "bg-[#232750] text-[#B8BDE0] border-[rgba(244,245,255,0.40)]",
+        ringClass: "border-[var(--border-control)] shadow-lg",
+        badgeClass: "bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-control)]",
         pulse: false,
         breathe: false,
         Icon: FiMicOff,
@@ -114,11 +114,11 @@ const VoiceAvatar = ({
         {meta.pulse && (
           <span
             aria-hidden="true"
-            className="absolute inset-[-8px] rounded-full border-2 border-[#4FD1C5]/60 animate-nexa-pulse-ring pointer-events-none"
+            className="absolute inset-[-8px] rounded-full border-2 border-[var(--text-primary)]/50 animate-nexa-pulse-ring pointer-events-none"
           />
         )}
         <div
-          className={`relative w-28 h-28 sm:w-36 sm:h-36 lg:w-44 lg:h-44 rounded-full border-4 overflow-hidden bg-[#232750] transition-colors ${meta.ringClass} ${
+          className={`relative w-28 h-28 sm:w-36 sm:h-36 lg:w-44 lg:h-44 rounded-full border-4 overflow-hidden bg-[var(--bg-surface)] transition-colors ${meta.ringClass} ${
             meta.breathe ? "animate-nexa-breathe" : ""
           }`}
         >
@@ -132,7 +132,7 @@ const VoiceAvatar = ({
       </div>
 
       <div className="flex flex-col items-center gap-2">
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#F4F5FF]">
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
           {assistantName || "NEXA Assistant"}
         </h1>
 
