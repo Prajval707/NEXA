@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { FiClock, FiHome, FiLogOut, FiMenu, FiSliders, FiX } from "react-icons/fi";
 import Button from "./ui/Button";
 import ThemeToggle from "./ui/ThemeToggle";
+import nexaLogo from "../assets/nexa-logo.png";
 
 const SidebarContent = ({
   activeRoute = "home",
@@ -18,13 +19,11 @@ const SidebarContent = ({
     <div className="flex flex-col h-full">
       <div className="h-16 px-4 border-b border-[var(--border-subtle)] flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-3 min-w-0">
-          <div
-            aria-hidden="true"
-            className="w-9 h-9 rounded-xl bg-[var(--accent-solid)] text-[var(--accent-solid-ink)] flex items-center justify-center font-bold text-sm shrink-0"
-            style={{ fontFamily: "Sora, sans-serif" }}
-          >
-            N
-          </div>
+          <img
+            src={nexaLogo}
+            alt="NEXA logo"
+            className="w-9 h-9 rounded-xl object-cover shrink-0 border border-[var(--border-subtle)]"
+          />
           <span
             className="font-bold text-base tracking-tight text-[var(--text-primary)] truncate"
             style={{ fontFamily: "Sora, sans-serif" }}

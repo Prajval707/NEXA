@@ -13,6 +13,7 @@ import AlertBanner from "../components/ui/AlertBanner";
 import ThemeToggle from "../components/ui/ThemeToggle";
 import AssistantPreviewCard from "../components/customize/AssistantPreviewCard";
 import AvatarPicker from "../components/customize/AvatarPicker";
+import nexaLogo from "../assets/nexa-logo.png";
 
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 
@@ -286,13 +287,11 @@ const Customize = () => {
         <header className="w-full border-b border-[var(--border-subtle)] bg-[var(--bg-header)] backdrop-blur-md sticky top-0 z-30">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div
-                aria-hidden="true"
-                className="w-9 h-9 rounded-xl bg-[var(--accent-solid)] text-[var(--accent-solid-ink)] flex items-center justify-center font-bold text-sm shrink-0"
-                style={{ fontFamily: "Sora, sans-serif" }}
-              >
-                N
-              </div>
+              <img
+                src={nexaLogo}
+                alt="NEXA logo"
+                className="w-9 h-9 rounded-xl object-cover shrink-0 border border-[var(--border-subtle)]"
+              />
               <span
                 className="font-bold text-base sm:text-lg tracking-tight truncate"
                 style={{ fontFamily: "Sora, sans-serif" }}

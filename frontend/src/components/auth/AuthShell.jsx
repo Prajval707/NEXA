@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import ThemeToggle from "../ui/ThemeToggle";
+import nexaLogo from "../../assets/nexa-logo.png";
 
 const AuthShell = ({
   title,
@@ -18,13 +19,11 @@ const AuthShell = ({
 
       <main className="relative z-10 w-full max-w-[440px] rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-6 sm:p-8 shadow-xl flex flex-col gap-6">
         <div className="flex flex-col items-center text-center gap-3">
-          <div
-            aria-hidden="true"
-            className="w-12 h-12 rounded-2xl bg-[var(--accent-solid)] text-[var(--accent-solid-ink)] flex items-center justify-center font-bold text-lg shadow-sm"
-            style={{ fontFamily: "Sora, sans-serif" }}
-          >
-            N
-          </div>
+          <img
+            src={nexaLogo}
+            alt="NEXA logo"
+            className="w-12 h-12 rounded-2xl object-cover shadow-sm border border-[var(--border-subtle)]"
+          />
           <div>
             <p className="text-xs font-semibold uppercase tracking-widest text-[var(--text-secondary)]">
               NEXA

@@ -7,6 +7,7 @@ import { useContext } from "react";
 import { UserDataContext } from "./context/userDataContext";
 import Button from "./components/ui/Button";
 import AlertBanner from "./components/ui/AlertBanner";
+import nexaLogo from "./assets/nexa-logo.png";
 
 function App() {
   const { userData, loading, sessionError, retrySessionCheck } =
@@ -19,13 +20,11 @@ function App() {
         aria-live="polite"
         className="min-h-dvh w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col items-center justify-center gap-4 px-4"
       >
-        <div
-          aria-hidden="true"
-          className="w-12 h-12 rounded-2xl bg-[var(--accent-solid)] text-[var(--accent-solid-ink)] flex items-center justify-center font-bold text-lg animate-nexa-breathe"
-          style={{ fontFamily: "Sora, sans-serif" }}
-        >
-          N
-        </div>
+        <img
+          src={nexaLogo}
+          alt="NEXA logo"
+          className="w-12 h-12 rounded-2xl object-cover border border-[var(--border-subtle)] animate-nexa-breathe"
+        />
         <p className="text-sm text-[var(--text-secondary)] tracking-wide">
           Connecting to NEXA...
         </p>
