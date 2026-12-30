@@ -457,6 +457,10 @@ export function useVoiceAssistant({
         return;
       }
 
+      if (import.meta.env.DEV) {
+        console.log("[NEXA] Reply:", text);
+      }
+
       devLog("voice-selected", {
         context: "home",
         source: selection.source,
@@ -721,6 +725,10 @@ export function useVoiceAssistant({
           updateVoiceState("hearing");
           setLiveTranscript(transcript);
           return;
+        }
+
+        if (import.meta.env.DEV) {
+          console.log("[NEXA] Heard:", transcript);
         }
 
         setLiveTranscript("");
