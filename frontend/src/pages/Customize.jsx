@@ -13,9 +13,22 @@ import AlertBanner from "../components/ui/AlertBanner";
 import ThemeToggle from "../components/ui/ThemeToggle";
 import AssistantPreviewCard from "../components/customize/AssistantPreviewCard";
 import AvatarPicker from "../components/customize/AvatarPicker";
+import VoiceSelect from "../components/customize/VoiceSelect";
 import nexaLogo from "../assets/nexa-logo.png";
+import {
+  devLog,
+  filterEnglishVoices,
+  isSpeechSynthesisSupported,
+  normalizeVoiceRate,
+  selectSpeechVoice,
+  splitSpeechChunks,
+  waitForVoices,
+} from "../utils/speechVoice";
 
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+const VOICES_LOAD_TIMEOUT_MS = 1500;
+const PREVIEW_CHUNK_TIMEOUT_MIN_MS = 12000;
+const PREVIEW_CHUNK_TIMEOUT_MAX_MS = 45000;
 
 function getInitialAvatarSelection(assistantImage) {
   if (!assistantImage || assistantImage === "input") return "";
@@ -29,8 +42,7 @@ const Customize = () => {
   const isExistingAssistant = Boolean(
     userData?.assistantImage && userData?.assistantName
   );
-  const speechSupported =
-    typeof window !== "undefined" && "speechSynthesis" in window;
+  const speechSupported = isSpeechSynthesisSupported();
 
   const initialSelection = getInitialAvatarSelection(userData?.assistantImage);
   const initialCustomUrl =
@@ -60,6 +72,11 @@ const Customize = () => {
 
   const objectUrlRef = useRef(null);
   const utteranceRef = useRef(null);
+  const previewIdRef = useRef(0);
+  const previewWatchdogRef = useRef(null);
+  const previewDelayTimerRef = useRef(null);
+  const previewDelayResolveRef = useRef(null);
+  const isMountedRef = useRef(true);
 
   const revokeObjectUrl = () => {
     if (objectUrlRef.current) {
@@ -68,9 +85,29 @@ const Customize = () => {
     }
   };
 
+  const clearPreviewTimers = () => {
+    if (previewWatchdogRef.current) {
+      clearTimeout(previewWatchdogRef.current);
+      previewWatchdogRef.current = null;
+    }
+    if (previewDelayTimerRef.current) {
+      clearTimeout(previewDelayTimerRef.current);
+      previewDelayTimerRef.current = null;
+    }
+    if (previewDelayResolveRef.current) {
+      const resolve = previewDelayResolveRef.current;
+      previewDelayResolveRef.current = null;
+      resolve();
+    }
+  };
+
   const stopPreviewSpeech = () => {
+    previewIdRef.current += 1;
+    clearPreviewTimers();
     utteranceRef.current = null;
-    setIsSpeakingPreview(false);
+    if (isMountedRef.current) {
+      setIsSpeakingPreview(false);
+    }
     if (speechSupported) {
       window.speechSynthesis.cancel();
     }
@@ -79,84 +116,222 @@ const Customize = () => {
   useEffect(() => {
     if (!speechSupported) return undefined;
 
-    const loadVoices = (fromEvent = false) => {
-      const available = window.speechSynthesis.getVoices();
+    let cancelled = false;
+    const synth = window.speechSynthesis;
+
+    const handleVoicesChanged = () => {
+      if (cancelled) return;
+      const available = synth.getVoices?.() || [];
       if (available.length > 0) {
         setVoices(available);
-        setVoicesLoaded(true);
-      } else if (fromEvent) {
         setVoicesLoaded(true);
       }
     };
 
-    loadVoices(false);
-    const handleVoicesChanged = () => loadVoices(true);
-    window.speechSynthesis.addEventListener(
-      "voiceschanged",
-      handleVoicesChanged
-    );
+    synth.addEventListener("voiceschanged", handleVoicesChanged);
+
+    waitForVoices(VOICES_LOAD_TIMEOUT_MS).then((available) => {
+      if (cancelled) return;
+      if (available.length > 0) {
+        setVoices(available);
+      }
+      setVoicesLoaded(true);
+    });
 
     return () => {
-      window.speechSynthesis.removeEventListener(
-        "voiceschanged",
-        handleVoicesChanged
-      );
+      cancelled = true;
+      synth.removeEventListener("voiceschanged", handleVoicesChanged);
     };
   }, [speechSupported]);
 
   useEffect(() => {
+    isMountedRef.current = true;
     return () => {
+      isMountedRef.current = false;
+      previewIdRef.current += 1;
+      clearPreviewTimers();
+      utteranceRef.current = null;
       if (objectUrlRef.current) {
         URL.revokeObjectURL(objectUrlRef.current);
         objectUrlRef.current = null;
       }
-      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      if (isSpeechSynthesisSupported()) {
         window.speechSynthesis.cancel();
       }
     };
   }, []);
 
+  const englishVoices = filterEnglishVoices(voices);
+  const savedVoiceSelection = voicesLoaded
+    ? selectSpeechVoice({ voices, voiceName, text: "" })
+    : null;
   const isSavedVoiceUnavailable = Boolean(
-    voiceName &&
-      voicesLoaded &&
-      !voices.some((voice) => voice.name === voiceName)
+    voiceName && voicesLoaded && savedVoiceSelection?.isMissingSavedVoice
   );
 
-  const previewVoice = (
+  const previewVoice = async (
     nextVoiceName = voiceName,
     nextRate = voiceRate
   ) => {
-    if (!speechSupported) return;
-    window.speechSynthesis.cancel();
+    if (!speechSupported || typeof SpeechSynthesisUtterance === "undefined") {
+      return;
+    }
+
+    const synth = window.speechSynthesis;
+    const hadActiveSpeech = Boolean(synth.speaking || synth.pending);
+
+    previewIdRef.current += 1;
+    const currentPreviewId = previewIdRef.current;
+    clearPreviewTimers();
+    utteranceRef.current = null;
+    synth.cancel();
+    setIsSpeakingPreview(true);
+
+    const availableVoices = await waitForVoices(VOICES_LOAD_TIMEOUT_MS);
+    if (!isMountedRef.current || previewIdRef.current !== currentPreviewId) {
+      return;
+    }
+
+    if (availableVoices.length > 0) {
+      setVoices((prev) => (prev.length > 0 ? prev : availableVoices));
+      setVoicesLoaded(true);
+    }
+
+    if (hadActiveSpeech) {
+      await new Promise((resolve) => {
+        previewDelayResolveRef.current = resolve;
+        previewDelayTimerRef.current = setTimeout(() => {
+          previewDelayTimerRef.current = null;
+          previewDelayResolveRef.current = null;
+          resolve();
+        }, 40);
+      });
+      if (!isMountedRef.current || previewIdRef.current !== currentPreviewId) {
+        return;
+      }
+    }
 
     const trimmed = assistantName.trim();
-    const utterance = new SpeechSynthesisUtterance(
-      `Hi, I am ${trimmed || "your assistant"}. This is how I sound.`
-    );
+    const sampleText = `Hi, I am ${trimmed || "your assistant"}. This is how I sound.`;
+    const selection = selectSpeechVoice({
+      voices: availableVoices,
+      voiceName: nextVoiceName,
+      text: sampleText,
+    });
+    const rate = normalizeVoiceRate(nextRate);
+    const chunks = splitSpeechChunks(sampleText);
 
-    if (nextVoiceName) {
-      const matched = voices.find((voice) => voice.name === nextVoiceName);
-      if (matched) utterance.voice = matched;
+    if (chunks.length === 0) {
+      setIsSpeakingPreview(false);
+      return;
     }
-    utterance.rate = Number(nextRate) || 1;
 
-    utterance.onstart = () => {
-      if (utteranceRef.current === utterance) {
-        setIsSpeakingPreview(true);
+    devLog("voice-selected", {
+      context: "test-voice",
+      source: selection.source,
+      voiceName: selection.voice?.name || null,
+      lang: selection.lang,
+      rate,
+      detectedLang: selection.detectedLang,
+      isMissingSavedVoice: selection.isMissingSavedVoice,
+      chunkCount: chunks.length,
+    });
+
+    const speakChunk = (chunkIndex) => {
+      if (!isMountedRef.current || previewIdRef.current !== currentPreviewId) {
+        return;
       }
-    };
-    const finish = () => {
-      if (utteranceRef.current === utterance) {
+
+      if (chunkIndex >= chunks.length) {
+        clearPreviewTimers();
         utteranceRef.current = null;
+        setIsSpeakingPreview(false);
+        return;
+      }
+
+      const utterance = new SpeechSynthesisUtterance(chunks[chunkIndex]);
+      utterance.lang = selection.lang;
+      if (selection.voice) {
+        utterance.voice = selection.voice;
+      }
+      utterance.rate = rate;
+
+      let chunkSettled = false;
+      const isActiveUtterance = () =>
+        isMountedRef.current &&
+        previewIdRef.current === currentPreviewId &&
+        utteranceRef.current === utterance;
+
+      const estimatedMs =
+        Math.ceil((chunks[chunkIndex].length / (10 * rate)) * 1000) + 8000;
+      const chunkTimeoutMs = Math.min(
+        PREVIEW_CHUNK_TIMEOUT_MAX_MS,
+        Math.max(PREVIEW_CHUNK_TIMEOUT_MIN_MS, estimatedMs)
+      );
+
+      clearPreviewTimers();
+      previewWatchdogRef.current = setTimeout(() => {
+        if (chunkSettled || !isActiveUtterance()) return;
+        chunkSettled = true;
+        devLog("speech-watchdog-timeout", {
+          context: "test-voice",
+          chunkIndex,
+          chunkCount: chunks.length,
+          timeoutMs: chunkTimeoutMs,
+        });
+        utteranceRef.current = null;
+        synth.cancel();
+        setIsSpeakingPreview(false);
+      }, chunkTimeoutMs);
+
+      utterance.onstart = () => {
+        if (isActiveUtterance()) {
+          setIsSpeakingPreview(true);
+        }
+      };
+
+      utterance.onend = () => {
+        if (chunkSettled || !isActiveUtterance()) return;
+        chunkSettled = true;
+        clearPreviewTimers();
+        utteranceRef.current = null;
+        speakChunk(chunkIndex + 1);
+      };
+
+      utterance.onerror = (event) => {
+        if (chunkSettled || !isActiveUtterance()) return;
+        chunkSettled = true;
+        clearPreviewTimers();
+        utteranceRef.current = null;
+        devLog("speech-error", {
+          context: "test-voice",
+          error: event?.error || "unknown",
+          chunkIndex,
+          chunkCount: chunks.length,
+        });
+        setIsSpeakingPreview(false);
+      };
+
+      utteranceRef.current = utterance;
+
+      try {
+        synth.speak(utterance);
+      } catch (err) {
+        if (chunkSettled || !isActiveUtterance()) return;
+        chunkSettled = true;
+        clearPreviewTimers();
+        utteranceRef.current = null;
+        devLog("speech-error", {
+          context: "test-voice",
+          error: err?.name || "speak-failed",
+          chunkIndex,
+          chunkCount: chunks.length,
+        });
         setIsSpeakingPreview(false);
       }
     };
-    utterance.onend = finish;
-    utterance.onerror = finish;
 
-    utteranceRef.current = utterance;
-    setIsSpeakingPreview(true);
-    window.speechSynthesis.speak(utterance);
+    speakChunk(0);
   };
 
   const handleSelectPreset = (presetKey) => {
@@ -383,35 +558,29 @@ const Customize = () => {
 
               <div className="flex flex-col gap-1.5">
                 <label
+                  id="voice-select-label"
                   htmlFor="voice-select"
                   className="text-sm font-medium text-[var(--text-primary)]"
                 >
                   Voice
                 </label>
-                <select
+                <VoiceSelect
                   id="voice-select"
+                  labelId="voice-select-label"
+                  voices={englishVoices}
                   value={voiceName}
+                  fallbackVoice={savedVoiceSelection?.fallbackVoice || null}
                   disabled={!speechSupported}
-                  onChange={(e) => {
-                    const next = e.target.value;
+                  isSpeaking={isSpeakingPreview}
+                  onChange={(next) => {
                     setVoiceName(next);
                     previewVoice(next, voiceRate);
                   }}
-                  className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[var(--bg-input)] text-[var(--text-primary)] border border-[var(--border-control)] focus:outline-none focus:ring-2 focus:ring-[var(--ring-focus)] focus:border-[var(--ring-focus)] disabled:opacity-50"
-                >
-                  <option value="">Default Device Voice</option>
-                  {voiceName &&
-                    !voices.some((voice) => voice.name === voiceName) && (
-                      <option value={voiceName}>
-                        {voiceName} (Unavailable on this device)
-                      </option>
-                    )}
-                  {voices.map((voice) => (
-                    <option key={`${voice.name}-${voice.lang}`} value={voice.name}>
-                      {voice.name} ({voice.lang})
-                    </option>
-                  ))}
-                </select>
+                  onPreviewVoice={(previewTarget) =>
+                    previewVoice(previewTarget, voiceRate)
+                  }
+                  onStopVoice={stopPreviewSpeech}
+                />
 
                 {!speechSupported && (
                   <p className="text-xs text-[var(--text-primary)]">
@@ -421,9 +590,10 @@ const Customize = () => {
 
                 {speechSupported && isSavedVoiceUnavailable && (
                   <AlertBanner variant="attention" role="status">
-                    Saved voice "{voiceName}" isn't available on this device.
-                    Your default device voice will be used unless you choose
-                    another.
+                    Saved voice "{voiceName}" isn't available on this device.{" "}
+                    {savedVoiceSelection?.fallbackVoice?.name
+                      ? `"${savedVoiceSelection.fallbackVoice.name}" will be used unless you choose another.`
+                      : "Your default device voice will be used unless you choose another."}
                   </AlertBanner>
                 )}
               </div>
