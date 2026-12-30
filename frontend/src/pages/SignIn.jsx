@@ -1,97 +1,93 @@
-import React, { useContext } from 'react'
-import bg from '../assets/authBg.png'
-import { IoIosEye } from "react-icons/io";
-import { IoIosEyeOff } from "react-icons/io";
-import  { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { userDataContext } from '../context/UserContext';
-import axios from "axios"
-
-
+import React, { useContext, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { UserDataContext } from "../context/userDataContext";
+import { getApiErrorMessage } from "../api/client";
+import { signIn } from "../api/auth";
+import AuthShell from "../components/auth/AuthShell";
+import Button from "../components/ui/Button";
+import InputField from "../components/ui/InputField";
+import AlertBanner from "../components/ui/AlertBanner";
 
 const SignIn = () => {
-  const {serverUrl,userData,setUserData} =useContext(userDataContext)
-  const [showPassword, setShowPassword] = useState(false);
-  const togglePassword = () => {
-    setShowPassword(prev => !prev);
-  }
-  const navigate=useNavigate();
+  const { setUserData } = useContext(UserDataContext);
+  const navigate = useNavigate();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  const handleSignIn = async (e) => {
+    e.preventDefault();
+    setError("");
 
-  const handleSignIn=async (e)=>{
-    e.preventDefault()
-    setError("")
-    setLoading(true)
-    try {
-      let result=await axios.post(`${serverUrl}/api/auth/signin`,{
-        email,password
-      },{withCredentials:true})
-      setUserData(result.data);
-      setLoading(false)
-      navigate("/")
-
-    } catch (error) {
-      console.log(error)
-      setUserData(null)
-      setError(error.response.data.message)
-      setLoading(false)
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) {
+      setError("Please enter your email address.");
+      return;
     }
-  }
+    if (!password) {
+      setError("Please enter your password.");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const result = await signIn({ email: trimmedEmail, password });
+      setUserData(result.data);
+      navigate("/");
+    } catch (err) {
+      setError(getApiErrorMessage(err, "Sign in failed. Please try again."));
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
-
-    <div className='w-full h-[100vh] bg-cover bg-center bg-no-repeat flex justify-center items-center ' style={{backgroundImage:`url(${bg})`}}>
-        <form className='w-full sm:w-[90%] max-w-[600px] h-auto sm:h-[700px] bg-black/30 backdrop-blur shadow-lg shadow-black/80 flex flex-col items-center justify-center gap-5 px-5 py-8 rounded-xl ' onSubmit={handleSignIn}>
-
-          <h1 className='text-white text-[30px] font-semibold mb-[30px]'>Welcome to <span className='text-blue-400'>Virtual Assistant</span></h1>
-
-        <input 
+    <AuthShell
+      title="Welcome back"
+      subtitle="Sign in to talk to your NEXA assistant."
+      footerPrompt="Don't have an account?"
+      footerLinkLabel="Sign Up"
+      footerLinkTo="/signup"
+    >
+      <form onSubmit={handleSignIn} noValidate className="flex flex-col gap-4">
+        <InputField
+          label="Email"
           type="email"
-          placeholder="Enter Your Email"
-          className='w-full px-4 py-3 rounded-md bg-white/20 text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:bg-white/10'
-          required
-          onChange={(e)=>{setEmail(e.target.value)}}
+          name="email"
+          autoComplete="email"
+          placeholder="you@example.com"
           value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
         />
-        <div className="relative w-full">
-          <input
-            type={showPassword ? "text" : "password"}
-            placeholder="Enter Your Password"
-            className="w-full px-4 py-3 pr-12 rounded-lg bg-white/20 text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:bg-white/10 transition"
-            required
-            onChange={(e)=>{setPassword(e.target.value)}}
-            value={password}
-          />
-          <div
-            className="absolute top-1/2 right-3 -translate-y-1/2 w-6 h-6 text-white cursor-pointer text-2xl"
-            onClick={togglePassword}
-          >
-            {showPassword ? <IoIosEyeOff /> : <IoIosEye />}
-          </div>
 
-        </div>
+        <InputField
+          label="Password"
+          type="password"
+          name="password"
+          autoComplete="current-password"
+          placeholder="Enter your password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+        />
 
-        {error.length>0 && <p className='text-red-500 text-[17px]'>*{error}</p>}
+        {error && <AlertBanner variant="error">{error}</AlertBanner>}
 
-        <button 
+        <Button
           type="submit"
-          className='min-w-[150px] py-3 bg-white hover:bg-gray-200 text-black rounded-md font-semibold transition-colors mt-[30px]'
-        disabled={loading}>
-          {loading?"Loading...":"Sign In"}        
-        </button>
+          variant="listening"
+          size="lg"
+          disabled={loading}
+          className="w-full mt-2"
+        >
+          {loading ? "Signing In..." : "Sign In"}
+        </Button>
+      </form>
+    </AuthShell>
+  );
+};
 
-        <p className='text-white text-center text-sm text-[18px]'>
-          Don't have an account? <span className='text-blue-400 cursor-pointer' onClick={()=>navigate("/signup")} >SignUp</span>
-        </p>
-        
-        </form>
-    </div>
-  )
-}
-
-export default SignIn
+export default SignIn;

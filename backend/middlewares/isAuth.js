@@ -11,7 +11,7 @@ const isAuth=async(req,res,next)=>{
         
     } catch (error) {
         console.log(error)
-        return res.status(500).json({message:"is Auth error"})
+        return res.status(401).json({message:"Invalid or expired token"})
     }
 }
 

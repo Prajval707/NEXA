@@ -1,1 +1,86 @@
 @import "tailwindcss";
+
+@theme {
+  --font-heading: "Sora", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  --color-canvas: #171A3A;
+  --color-surface: #232750;
+  --color-surface-elevated: #2C3163;
+  --color-ink: #F4F5FF;
+  --color-ink-muted: #B8BDE0;
+  --color-listening: #4FD1C5;
+  --color-attention: #FFB454;
+  --color-thinking: #4F46E5;
+  --color-thinking-soft: #818CF8;
+  --color-danger: #FCA5A5;
+}
+
+:root {
+  color-scheme: dark;
+  --border-control: rgba(244, 245, 255, 0.40);
+  --border-subtle: rgba(244, 245, 255, 0.14);
+}
+
+html,
+body {
+  background-color: #171A3A;
+  color: #F4F5FF;
+  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: "Sora", ui-sans-serif, system-ui, sans-serif;
+}
+
+@keyframes nexa-breathe {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+@keyframes nexa-pulse-ring {
+  0% {
+    transform: scale(0.98);
+    opacity: 0.9;
+  }
+  70% {
+    transform: scale(1.12);
+    opacity: 0.15;
+  }
+  100% {
+    transform: scale(1.14);
+    opacity: 0;
+  }
+}
+
+.animate-nexa-breathe {
+  animation: nexa-breathe 2.6s ease-in-out infinite;
+}
+
+.animate-nexa-pulse-ring {
+  animation: nexa-pulse-ring 1.5s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-nexa-breathe,
+  .animate-nexa-pulse-ring,
+  .animate-spin,
+  .animate-pulse {
+    animation: none !important;
+  }
+
+  * {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -2,7 +2,6 @@ import User from "../models/user.model.js"
 import uploadOnCloudinary from "../config/cloudinary.js"
 import geminiResponse from "../gemini.js"
 import axios from "axios"
-import { response } from "express"
 
 export const getCurrentUser=async (req,res)=>{
     try {
@@ -59,25 +58,25 @@ export const askToAssistant =async(req,res)=>{
         switch (type) {
         case "get-date": {
             const currentDate = new Date().toLocaleDateString("en-GB").replace(/\//g, "-");
-            payload = { ...gemResult, response: `Today's date is ${currentDate}` };
+            payload = { type, userInput, response: `Today's date is ${currentDate}` };
             break;
         }
 
         case "get-time": {
             const currentTime = new Date().toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true });
-            payload = { ...gemResult, response: `The time is ${currentTime}` };
+            payload = { type, userInput, response: `The time is ${currentTime}` };
             break;
         }
 
         case "get-day": {
             const currentDay = new Date().toLocaleDateString("en-US", { weekday: "long" });
-            payload = { ...gemResult, response: `Today is ${currentDay}` };
+            payload = { type, userInput, response: `Today is ${currentDay}` };
             break;
         }
 
         case "get-month": {
             const currentMonth = new Date().toLocaleDateString("en-US", { month: "long" });
-            payload = { ...gemResult, response: `The current month is ${currentMonth}` };
+            payload = { type, userInput, response: `The current month is ${currentMonth}` };
             break;
         }
 
@@ -151,8 +150,9 @@ export const askToAssistant =async(req,res)=>{
             user.history = user.history.slice(-20);
         }
         await user.save();
+        const historyItem = user.history[user.history.length - 1];
 
-        return res.json(payload);
+        return res.json({ ...payload, historyItem });
 
     } catch (error) {
         return res.status(500).json({response:"Assistant error"});
