@@ -20,11 +20,12 @@ export const signup=async(req,res)=>{
         });
 
         const token=await genToken(user._id);
+        const isProduction = process.env.NODE_ENV === "production" || Boolean(process.env.FRONTEND_URL);
         res.cookie("token",token,{
             httpOnly:true,
             maxAge:7*24*60*60*1000,
-            sameSite:"strict",
-            secure:false
+            sameSite: isProduction ? "none" : "strict",
+            secure: isProduction
         })
 
         const userResponse = user.toObject();
@@ -50,11 +51,12 @@ export const login=async(req,res)=>{
         
 
         const token=await genToken(user._id);
+        const isProduction = process.env.NODE_ENV === "production" || Boolean(process.env.FRONTEND_URL);
         res.cookie("token",token,{
             httpOnly:true,
             maxAge:7*24*60*60*1000,
-            sameSite:"strict",
-            secure:false
+            sameSite: isProduction ? "none" : "strict",
+            secure: isProduction
         })
 
         const userResponse = user.toObject();
@@ -68,7 +70,12 @@ export const login=async(req,res)=>{
 
 export const logOut=async(req,res)=>{
     try {
-        res.clearCookie("token");
+        const isProduction = process.env.NODE_ENV === "production" || Boolean(process.env.FRONTEND_URL);
+        res.clearCookie("token", {
+            httpOnly: true,
+            sameSite: isProduction ? "none" : "strict",
+            secure: isProduction
+        });
         return res.status(200).json({message:`LogOut successfully`});    
     } catch (error) {
         return res.status(500).json({message:`LogOut error : ${error}`});
